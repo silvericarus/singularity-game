@@ -42,30 +42,28 @@
       </div>
     </div>
   </main>
+  <?php
+  error_reporting(E_ALL);
+  ini_set('display_errors', 1);
+  require_once __DIR__ . '/php/parser.php';
+  echo parser();
+  ?>
 </body>
-<?php
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-require_once __DIR__ . '/php/parser.php';
-parser();
-?>
 <script>
   document.getElementById('cli-input').addEventListener('keydown', function (event) {
     if (event.key === 'Enter') {
       event.preventDefault(); // Prevent the default form submission behavior
 
       // Get the input value
-      const inputValue = this.value.trim();
+      const inputValue = new FormData();
+      inputValue.append('cli-input', this.value); // Append the input value to FormData
 
       if (!inputValue) return; // Do nothing if the input is empty
 
       // Send the value via POST using fetch
       fetch('./php/parser.php', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: `cli-input=${encodeURIComponent(inputValue)}`,
+        body: inputValue,
       })
         .then(
           response => {
@@ -76,10 +74,11 @@ parser();
           }
         )
         .then(data => {
+          let lastLine = this.value;
           this.value = ''; // Clear the input field
           const newLine = document.createElement('div');
           const outputContainer = document.getElementById('output-container');
-          newLine.textContent = `> ${inputValue} => ${data}`;
+          newLine.textContent = `> ${lastLine} => ${data}`;
           outputContainer.appendChild(newLine);
         })
         .catch(error => {
