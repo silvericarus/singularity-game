@@ -1,20 +1,32 @@
 <?php
 require_once 'ls.php';
-function parser()
-{
-    if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["cli-input"])) {
-        $command = isset($_POST["cli-input"]) ? trim($_POST["cli-input"]) : 'Command unknown';
+require_once 'echo.php';
 
-        $response = [
-            "status" => "success",
-            "message" => "$command"
-        ];
-
-        return json_encode($response);
+// Captura el parámetro GET
+if ($_SERVER["REQUEST_METHOD"] === "GET" && isset($_GET["cli-input"])) {
+    $input = $_GET["cli-input"];
+    
+    $input = trim($input);
+    $input = explode(" ", $input);
+    if (count($input) > 1) {
+        $command = $input[0];
+        $args = array_slice($input, 1);
     } else {
-        return json_encode([
-            "status" => "error",
-            "message" => "Command not found."
-        ]);
+        $command = $input[0];
+        $args = [];
     }
+
+    switch ($command) {
+        case "ls":
+            $response = ls($args);
+            break;
+        case "echo":
+            $response = unix_echo($args);
+            break;
+        case "":
+            $response = "Please enter a command.";
+            break;
+    }
+
+    echo json_encode($response);
 }

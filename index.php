@@ -46,7 +46,6 @@
   error_reporting(E_ALL);
   ini_set('display_errors', 1);
   require_once __DIR__ . '/php/parser.php';
-  echo parser();
   ?>
 </body>
 <script>
@@ -54,27 +53,20 @@
     if (event.key === 'Enter') {
       event.preventDefault(); // Prevent the default form submission behavior
 
-      // Get the input value
-      const inputValue = new FormData();
-      inputValue.append('cli-input', this.value); // Append the input value to FormData
-
-      if (!inputValue) return; // Do nothing if the input is empty
-
-      // Send the value via POST using fetch
-      fetch('./php/parser.php', {
-        method: 'POST',
-        body: inputValue,
-      })
+      const inputValue = this.value;
+      const url = `./php/parser.php?cli-input=${encodeURIComponent(inputValue)}`;
+      fetch(url)
         .then(
           response => {
             if (!response.ok) {
-              throw new Error('Network response was not ok');
+              throw new Error('Response was not ok');
             }
-            return response.text();
+            return response.json();
           }
         )
         .then(data => {
-          let lastLine = this.value;
+          console.log(data);
+          const lastLine = inputValue;
           this.value = ''; // Clear the input field
           const newLine = document.createElement('div');
           const outputContainer = document.getElementById('output-container');
@@ -83,7 +75,6 @@
         })
         .catch(error => {
           console.error('Error:', error);
-          alert("Error: " + error.message);
         });
     }
   });
