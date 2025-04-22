@@ -5,7 +5,7 @@ require_once 'echo.php';
 // Captura el parámetro GET
 if ($_SERVER["REQUEST_METHOD"] === "GET" && isset($_GET["cli-input"])) {
     $input = $_GET["cli-input"];
-    
+
     $input = trim($input);
     $input = explode(" ", $input);
     if (count($input) > 1) {

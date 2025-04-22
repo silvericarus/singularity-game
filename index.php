@@ -65,12 +65,11 @@
           }
         )
         .then(data => {
-          console.log(data);
           const lastLine = inputValue;
           this.value = ''; // Clear the input field
           const newLine = document.createElement('div');
           const outputContainer = document.getElementById('output-container');
-          newLine.textContent = `> ${lastLine} => ${data}`;
+          newLine.innerHTML = `> ${lastLine} => ${data}`;
           outputContainer.appendChild(newLine);
         })
         .catch(error => {
